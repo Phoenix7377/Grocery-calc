@@ -30,16 +30,21 @@
 
   return {
     asOf: {
-      generalRates: "January 1, 2026",
+      generalRates: "July 1, 2026",
       groceryRules: "October 8, 2026",
       candySoda: "September 6, 2026"
     },
     sources: [
       {
-        title: "State and Local Sales Tax Rates, 2026",
+        title: "2026 Sales Tax Rates, Midyear Update",
         site: "Tax Foundation",
-        href: "https://taxfoundation.org/data/all/state/sales-tax-rates/",
-        date: "January 1, 2026"
+        href: "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/",
+        date: "July 1, 2026"
+      },
+      {
+        title: "CDTFA: Statewide sales and use tax rate components",
+        site: "California Department of Tax and Fee Administration",
+        href: "https://cdtfa.ca.gov/industry/local-and-district-retailer-taxes/getting-started.htm"
       },
       {
         title: "Grocery sales tax by state, 2026",
@@ -526,5 +531,92 @@
         general: 7,
         grocery: 4,
         localOnGrocery: true,
-        soda: "unverified",
-    
+        soda: "grocery",
+        candy: "general",
+        note: "Most food and food ingredients are taxed at the reduced 4% state rate, plus applicable local tax. Candy is generally taxable as non-food; qualifying soft drinks remain in the food category.",
+      },
+      {
+        id: "TX",
+        name: "Texas",
+        general: 6.25,
+        grocery: 0,
+        localOnGrocery: false,
+        soda: "general",
+        candy: "general",
+        note: "Most unprepared food products are exempt from state and local sales tax. Candy and soft drinks are taxable.",
+      },
+      {
+        id: "UT",
+        name: "Utah",
+        general: 6.1,
+        grocery: 3,
+        localOnGrocery: true,
+        mandatoryAddon: { general: 1.25, grocery: 1.25 },
+        soda: "grocery",
+        candy: "grocery",
+        note: "Utah's 6.1% general rate includes a 1.25% mandatory statewide local add-on. The 3% grocery rate also includes that 1.25% component; do not add it again. Additional local taxes may apply.",
+      },
+      {
+        id: "VT",
+        name: "Vermont",
+        general: 6,
+        grocery: 0,
+        localOnGrocery: false,
+        soda: "general",
+        candy: "grocery",
+        note: "Most food for home consumption is exempt. Soft drinks are taxable; candy is generally included in the food exemption.",
+      },
+      {
+        id: "VA",
+        name: "Virginia",
+        general: 5.3,
+        grocery: 1,
+        localOnGrocery: false,
+        mandatoryAddon: { general: 1, grocery: 1 },
+        soda: "grocery",
+        candy: "grocery",
+        note: "The 5.3% general rate includes a 1% mandatory statewide local add-on. The 1% grocery rate is the remaining local food tax; the statewide add-on is already included and must not be added again.",
+      },
+      {
+        id: "WA",
+        name: "Washington",
+        general: 6.5,
+        grocery: 0,
+        localOnGrocery: false,
+        soda: "general",
+        candy: "grocery",
+        note: "Most food for home consumption is exempt from sales tax. Candy and soft drinks are generally taxable.",
+      },
+      {
+        id: "WV",
+        name: "West Virginia",
+        general: 6,
+        grocery: 0,
+        localOnGrocery: false,
+        soda: "general",
+        candy: "grocery",
+        note: "Most food for home consumption is exempt. Candy and soft drinks are taxable.",
+      },
+      {
+        id: "WI",
+        name: "Wisconsin",
+        general: 5,
+        grocery: 0,
+        localOnGrocery: false,
+        soda: "general",
+        candy: "general",
+        note: "Most food for home consumption is exempt. Candy and soft drinks are taxable.",
+      },
+      {
+        id: "WY",
+        name: "Wyoming",
+        general: 4,
+        grocery: 0,
+        localOnGrocery: false,
+        soda: "grocery",
+        candy: "grocery",
+        note: "Most food for home consumption is exempt. Candy and soft drinks are included in the grocery exemption.",
+      }
+    ]
+  };
+});
