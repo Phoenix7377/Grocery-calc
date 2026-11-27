@@ -415,3 +415,16 @@ footer {
 }
 
 .invalid { border-color: #b42318; }
+
+/* Trip history and tax breakdown */
+.trip-history { list-style: none; margin: 0.8rem 0 0; padding: 0; }
+.history-item { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 0.65rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 12px; margin: 0.55rem 0; background: var(--surface, #fff); }
+.history-main { min-width: 0; display: grid; gap: 0.2rem; }
+.history-main span, .history-total small { color: var(--ink-soft); font-size: 0.8rem; overflow-wrap: anywhere; }
+.history-total { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.history-total small { display: block; font-weight: 400; }
+.history-delete { min-height: 2rem; padding: 0.35rem 0.55rem; }
+@media (max-width: 34rem) {
+  .history-item { grid-template-columns: minmax(0,1fr) auto; }
+  .history-delete { grid-column: 1 / -1; justify-self: end; }
+}
