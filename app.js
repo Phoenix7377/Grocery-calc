@@ -19,6 +19,7 @@
     nonGroceryAmount: "",
     frequency: "weekly",
     customTrips: "4",
+    history: [],
   };
 
   function newItem(id) {
@@ -70,6 +71,7 @@
         state.frequency = saved.frequency;
       }
       if (typeof saved.customTrips === "string") state.customTrips = saved.customTrips;
+      if (Array.isArray(saved.history)) state.history = saved.history.filter(function (entry) { return entry && typeof entry.id === "number" && typeof entry.date === "string" && Number.isFinite(Number(entry.total)); }).slice(0, 100);
     } catch (err) {
       // Corrupt storage should not break the calculator.
     }
@@ -188,10 +190,21 @@
 
   function renderRateSummary() {
     var s = currentState();
+    var addon = s.mandatoryAddon || {};
+    var addonGeneral = Number(addon.general) || 0;
+    var addonGrocery = Number(addon.grocery) || 0;
     el("rate-summary").innerHTML =
       "<div><dt>Grocery tax rate</dt><dd>" + escapeHtml(calc.groceryRateLabel(s)) + "</dd></div>" +
-      "<div><dt>General sales tax</dt><dd>" + escapeHtml(calc.generalRateLabel(s)) + "</dd></div>";
+      "<div><dt>General sales tax</dt><dd>" + escapeHtml(calc.generalRateLabel(s)) + "</dd></div>" +
+      "<div><dt>Mandatory statewide add-on</dt><dd>" + escapeHtml(addonGeneral + "% general / " + addonGrocery + "% grocery") + "</dd></div>";
     el("state-note").textContent = calc.describeState(s);
+    var addon = s.mandatoryAddon || {};
+    var addonGeneral = Number(addon.general) || 0;
+    var addonGrocery = Number(addon.grocery) || 0;
+    var addonText = addonGeneral || addonGrocery
+      ? "Mandatory statewide add-on: " + addonGeneral + "% general / " + addonGrocery + "% grocery (already included in the displayed state rates)."
+      : "No separate mandatory statewide local add-on is listed."; 
+    el("state-note").textContent += " " + addonText;
     el("rates-as-of").textContent =
       "Rates as of October 2026. State grocery rules were last checked October 8, 2026. General rates are from the Tax Foundation as of January 1, 2026. Candy and soda rules were checked against official guidance as of September 6, 2026.";
   }
@@ -344,8 +357,9 @@
       row("Grocery subtotal", calc.money(t.grocerySub) + " at " + calc.formatRate(s.grocery)) +
       row("Non-grocery subtotal", calc.money(t.generalSub) + " at " + calc.formatRate(s.general)) +
       row("Subtotal", calc.money(t.subtotal)) +
-      row("State tax", calc.money(t.stateTax)) +
-      row("Local tax", calc.money(t.localTax)) +
+      row("Base state tax", calc.money(t.baseStateTax)) +
+      row("Mandatory statewide add-on", calc.money(t.mandatoryStatewideTax)) +
+      row("Optional local tax", calc.money(t.localTax)) +
       row("Estimated tax", calc.money(t.tax)) +
       row("Trip total", calc.money(t.total));
 
@@ -376,6 +390,7 @@
     }
 
     renderProjections(t);
+    renderHistory();
   }
 
   function row(label, value) {
@@ -415,6 +430,75 @@
       escapeHtml(detail) +
       "</div></div>"
     );
+  }
+
+
+  function saveTrip() {
+    var t = totals();
+    var note = el("save-trip-note");
+    if (!t.pricedCount || t.subtotal <= 0) {
+      note.textContent = "Add a priced item or enter a bill total before saving this trip.";
+      return;
+    }
+    var description = state.mode === "bill"
+      ? "Whole bill"
+      : state.items.filter(function (item) { return String(item.name || "").trim() && calc.hasPrice(item.price); }).map(function (item) { return item.name.trim(); }).slice(0, 3).join(", ") || "Itemized trip";
+    state.history.unshift({
+      id: Date.now(),
+      date: new Date().toISOString(),
+      stateId: state.stateId,
+      stateName: currentState().name,
+      description: description,
+      subtotal: Number(t.subtotal.toFixed(2)),
+      tax: Number(t.tax.toFixed(2)),
+      baseStateTax: Number(t.baseStateTax.toFixed(2)),
+      mandatoryStatewideTax: Number(t.mandatoryStatewideTax.toFixed(2)),
+      localTax: Number(t.localTax.toFixed(2)),
+      total: Number(t.total.toFixed(2))
+    });
+    state.history = state.history.slice(0, 100);
+    save();
+    note.textContent = "Trip saved on this device.";
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var list = el("trip-history");
+    if (!list) return;
+    var empty = el("history-empty");
+    var entries = state.history || [];
+    var now = Date.now();
+    var cutoff = now - 30 * 24 * 60 * 60 * 1000;
+    var recent = entries.filter(function (entry) {
+      var time = new Date(entry.date).getTime();
+      return Number.isFinite(time) && time >= cutoff && time <= now + 86400000;
+    });
+    var recentTotal = recent.reduce(function (sum, entry) { return sum + Number(entry.total || 0); }, 0);
+    var average = recent.length ? recentTotal / recent.length : 0;
+    el("history-metrics").innerHTML = recent.length
+      ? metric(calc.money(recentTotal), "Saved spending · last 30 days", recent.length + " saved trips") +
+        metric(calc.money(average), "Average saved trip", "Based on recent saved trips") +
+        metric(calc.money(recentTotal * 12), "Annualized pace", "Last 30 days × 12")
+      : metric(calc.money(0), "Saved spending · last 30 days", "Save trips to build history") +
+        metric("—", "Average saved trip", "Not enough history yet") +
+        metric("—", "Annualized pace", "Not enough history yet");
+    list.innerHTML = entries.map(function (entry) {
+      var date = new Date(entry.date);
+      var dateText = Number.isFinite(date.getTime()) ? date.toLocaleString() : "Unknown date";
+      return '<li class="history-item"><div class="history-main"><strong>' +
+        escapeHtml(entry.description || "Shopping trip") + '</strong><span>' +
+        escapeHtml(entry.stateName || entry.stateId || "") + " · " + escapeHtml(dateText) +
+        '</span></div><div class="history-total">' + escapeHtml(calc.money(entry.total)) +
+        '<small>Tax ' + escapeHtml(calc.money(entry.tax)) + '</small></div><button type="button" class="btn quiet history-delete" data-history-delete="' +
+        escapeAttr(entry.id) + '" aria-label="Delete saved trip">Delete</button></li>';
+    }).join("");
+    empty.textContent = entries.length ? "" : "No saved trips yet. Use “Save this trip” after entering a purchase.";
+  }
+
+  function deleteHistoryEntry(id) {
+    state.history = state.history.filter(function (entry) { return String(entry.id) !== String(id); });
+    save();
+    renderHistory();
   }
 
   function renderMode() {
@@ -543,6 +627,19 @@
       save();
       renderTotalsOnly();
     });
+    el("save-trip").addEventListener("click", saveTrip);
+    el("trip-history").addEventListener("click", function (event) {
+      var button = event.target.closest("[data-history-delete]");
+      if (button) deleteHistoryEntry(button.getAttribute("data-history-delete"));
+    });
+    el("clear-history").addEventListener("click", function () {
+      if (!state.history.length) return;
+      if (window.confirm("Clear all saved trip history from this browser?")) {
+        state.history = [];
+        save();
+        renderHistory();
+      }
+    });
     el("reset-all").addEventListener("click", function () {
       try {
         localStorage.removeItem(STORAGE_KEY);
@@ -559,6 +656,7 @@
         nonGroceryAmount: "",
         frequency: "weekly",
         customTrips: "4",
+        history: [],
       };
       render();
     });
@@ -573,4 +671,7 @@
   renderSources();
   bind();
   render();
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  }
 })();
