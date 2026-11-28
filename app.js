@@ -531,6 +531,7 @@
     el("close-info").addEventListener("click", function () {
       el("info-dialog").close();
     });
+    el("check-updates").addEventListener("click", checkForUpdates);
     el("info-dialog").addEventListener("click", function (event) {
       if (event.target === el("info-dialog")) el("info-dialog").close();
     });
@@ -547,8 +548,13 @@
           status.textContent = "To install, use your browser menu and choose Install app or Add to Home screen.";
         }
         deferredInstallPrompt = null;
-        el("install-web").disabled = true;
-        el("install-web").textContent = "Install option used";
+        if (choice && choice.outcome === "accepted") {
+          el("install-web").disabled = true;
+          el("install-web").textContent = "Installed";
+        } else {
+          el("install-web").disabled = false;
+          el("install-web").textContent = "Try install again";
+        }
       } else {
         status.textContent = "To install the web version, open your browser menu and choose Install app or Add to Home screen. If that option is unavailable, you can continue using the web version in your browser.";
       }
@@ -651,6 +657,33 @@
     var status = el("install-status");
     if (status) status.textContent = "Grocery Calculator has been installed.";
   });
+
+  async function checkForUpdates() {
+    var button = el("check-updates");
+    var status = el("install-status");
+    button.disabled = true;
+    button.textContent = "Checking…";
+    try {
+      var response = await fetch("./version.json?check=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("Version check unavailable");
+      var remote = await response.json();
+      if (remote.version && remote.version !== APP_VERSION) {
+        status.textContent = "Update available: version " + remote.version + ". Reload the page to get the latest version.";
+        button.textContent = "Reload to update";
+        button.disabled = false;
+        button.onclick = function () {
+          window.location.replace("./?v=" + encodeURIComponent(remote.version) + "&refresh=" + Date.now());
+        };
+        return;
+      }
+      status.textContent = "You're up to date · Version " + APP_VERSION;
+      button.textContent = "You're up to date";
+    } catch (err) {
+      status.textContent = "Couldn't check for updates right now. Check your connection and try again.";
+      button.textContent = "Try update check again";
+      button.disabled = false;
+    }
+  }
 
   function updateInstallStatus() {
     var status = el("install-status");
