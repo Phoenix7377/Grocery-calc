@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "grocery-calculator-v2";
+const CACHE_NAME = "grocery-calculator-v3";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./rates.js", "./classifier.js", "./calc.js", "./app.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
