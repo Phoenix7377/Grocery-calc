@@ -341,7 +341,6 @@
 
   function renderTotalsOnly() {
     var t = totals();
-    var s = currentState();
     el("trip-totals").innerHTML =
       row("Before tax", calc.money(t.subtotal)) +
       row("Total (including tax)", calc.money(t.total));
