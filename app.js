@@ -341,6 +341,7 @@
 
   function renderTotalsOnly() {
     var t = totals();
+    var s = currentState();
     el("trip-totals").innerHTML =
       row("Before tax", calc.money(t.subtotal)) +
       row("Total (including tax)", calc.money(t.total));
@@ -453,6 +454,148 @@
     el("mode-bill").setAttribute("aria-pressed", itemsMode ? "false" : "true");
     el("items-panel").hidden = !itemsMode;
     el("bill-panel").hidden = itemsMode;
+  }
+
+  function renderRateTable() {
+    var body = el("rate-table-body");
+    body.innerHTML = DATA.states.map(function (s) {
+      return (
+        "<tr><td>" +
+        escapeHtml(s.name) +
+        "</td><td>" +
+        escapeHtml(calc.groceryRateLabel(s)) +
+        "</td><td>" +
+        escapeHtml(calc.generalRateLabel(s)) +
+        "</td><td>" +
+        escapeHtml(calc.localFoodLabel(s)) +
+        "</td></tr>"
+      );
+    }).join("");
+  }
+
+  function renderSources() {
+    el("sources-intro").textContent =
+      "General state sales tax rates are from the Tax Foundation midyear 2026 update (July 1, 2026). Grocery treatment was checked against official state pages and a compiled 2026 reference table last updated October 8, 2026. Candy and soft-drink treatment was checked against official guidance compiled through September 6, 2026.";
+    el("source-list").innerHTML = DATA.sources.map(function (src) {
+      var date = src.date ? " (" + escapeHtml(src.date) + ")" : "";
+      return (
+        "<li><a href=\"" +
+        escapeAttr(src.href) +
+        "\">" +
+        escapeHtml(src.title) +
+        "</a> — " +
+        escapeHtml(src.site) +
+        date +
+        "</li>"
+      );
+    }).join("");
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(value) {
+    return escapeHtml(value);
+  }
+
+  function render() {
+    el("state-select").value = state.stateId;
+    el("local-rate").value = state.localRate;
+    el("local-on-grocery").checked = state.localOnGrocery;
+    el("bill-total").value = state.billTotal;
+    renderRateSummary();
+    renderMode();
+    if (state.mode === "items") renderItems();
+    renderTotalsOnly();
+  }
+
+  function bind() {
+    el("open-help").addEventListener("click", function () {
+      el("help-dialog").showModal();
+    });
+    el("close-help").addEventListener("click", function () {
+      el("help-dialog").close();
+    });
+    document.querySelectorAll("[data-help-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var selected = tab.getAttribute("data-help-tab");
+        document.querySelectorAll("[data-help-tab]").forEach(function (other) {
+          other.setAttribute("aria-selected", other === tab ? "true" : "false");
+        });
+        el("help-how").hidden = selected !== "how";
+        el("help-legal").hidden = selected !== "legal";
+      });
+    });
+    el("help-dialog").addEventListener("click", function (event) {
+      if (event.target === el("help-dialog")) el("help-dialog").close();
+    });
+    el("state-select").addEventListener("change", function (e) {
+      onSelectState(e.target.value);
+    });
+    el("local-rate").addEventListener("input", function (e) {
+      state.localRate = e.target.value;
+      save();
+      renderTotalsOnly();
+    });
+    el("local-on-grocery").addEventListener("change", function (e) {
+      state.localOnGrocery = e.target.checked;
+      state.localOnGroceryTouched = true;
+      save();
+      renderTotalsOnly();
+    });
+    el("mode-items").addEventListener("click", function () {
+      state.mode = "items";
+      save();
+      render();
+    });
+    el("mode-bill").addEventListener("click", function () {
+      state.mode = "bill";
+      save();
+      render();
+    });
+    el("add-item").addEventListener("click", addItem);
+    el("clear-items").addEventListener("click", clearItems);
+    el("bill-total").addEventListener("input", function (e) {
+      state.billTotal = e.target.value;
+      save();
+      renderTotalsOnly();
+    });
+    el("save-trip").addEventListener("click", saveTrip);
+    el("trip-history").addEventListener("click", function (event) {
+      var button = event.target.closest("[data-history-delete]");
+      if (button) deleteHistoryEntry(button.getAttribute("data-history-delete"));
+    });
+    el("clear-history").addEventListener("click", function () {
+      if (!state.history.length) return;
+      if (window.confirm("Clear all saved trip history from this browser?")) {
+        state.history = [];
+        save();
+        renderHistory();
+      }
+    });
+    el("reset-all").addEventListener("click", function () {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {}
+      state = {
+        stateId: "CA",
+        localRate: "",
+        localOnGrocery: false,
+        localOnGroceryTouched: false,
+        mode: "bill",
+        items: [newItem(1)],
+        nextId: 2,
+        billTotal: "",
+        nonGroceryAmount: "",
+        history: [],
+      };
+      render();
+    });
   }
 
   load();
