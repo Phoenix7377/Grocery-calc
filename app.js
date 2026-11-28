@@ -409,6 +409,13 @@
     renderHistory();
   }
 
+  function metric(value, label, detail) {
+    return '<div class="metric"><div class="value">' +
+      escapeHtml(value) + '</div><div class="label">' +
+      escapeHtml(label) + '</div><div class="detail">' +
+      escapeHtml(detail) + '</div></div>';
+  }
+
   function renderHistory() {
     var list = el("trip-history");
     if (!list) return;
