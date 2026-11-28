@@ -3,6 +3,15 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: ["main"]
+    paths:
+      - "index.html"
+      - "styles.css"
+      - "rates.js"
+      - "classifier.js"
+      - "calc.js"
+      - "app.js"
+      - "sw.js"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,15 +29,34 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Check out repository
+      - name: Check out site files
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            index.html
+            styles.css
+            rates.js
+            classifier.js
+            calc.js
+            app.js
+            sw.js
+          sparse-checkout-cone-mode: false
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload site files
+
+      - name: Stage website
+        run: |
+          mkdir _site
+          cp index.html styles.css rates.js classifier.js calc.js app.js sw.js _site/
+
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
-      - name: Deploy site
+          path: "_site"
+
+      - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
