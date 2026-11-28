@@ -42,6 +42,7 @@ jobs:
             calc.js
             app.js
             sw.js
+            stable/
           sparse-checkout-cone-mode: false
 
       - name: Configure GitHub Pages
@@ -51,6 +52,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html styles.css rates.js classifier.js calc.js app.js sw.js _site/
+          cp -R stable _site/stable
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
