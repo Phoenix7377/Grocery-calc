@@ -139,6 +139,7 @@
         general: 7.25,
         grocery: 0,
         localOnGrocery: false,
+        mandatoryAddon: { general: 1.25, grocery: 0 },
         soda: "general",
         candy: "grocery",
         taxCarbonatedWater: true,
