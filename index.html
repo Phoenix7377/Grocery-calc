@@ -52,8 +52,8 @@
         <section aria-labelledby="trip-heading">
           <h2 id="trip-heading">This shopping trip</h2>
           <div class="segmented" role="tablist" aria-label="Entry mode">
-            <button type="button" id="mode-items" aria-pressed="true">Item by item</button>
-            <button type="button" id="mode-bill" aria-pressed="false">Whole bill</button>
+            <button type="button" id="mode-items" aria-pressed="false">Item by item</button>
+            <button type="button" id="mode-bill" aria-pressed="true">Whole bill</button>
           </div>
 
           <div id="items-panel">
@@ -88,6 +88,21 @@
             <h3 class="sr-only">Trip totals</h3>
             <dl class="rates" id="trip-totals"></dl>
           </div>
+          <div class="actions">
+            <button type="button" class="btn" id="save-trip">Save this trip</button>
+          </div>
+          <p class="hint" id="save-trip-note" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="history-heading" id="history-section">
+          <h2 id="history-heading">Trip history</h2>
+          <p class="caption">Saved trips stay on this device in this browser. History is not uploaded to a server.</p>
+          <div class="metrics" id="history-metrics"></div>
+          <div class="actions">
+            <button type="button" class="btn quiet" id="clear-history">Clear trip history</button>
+          </div>
+          <ol class="trip-history" id="trip-history"></ol>
+          <p class="note" id="history-empty"></p>
         </section>
 
         <section aria-labelledby="project-heading">

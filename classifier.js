@@ -679,99 +679,82 @@
     return "Guessed: non-grocery" + suffix;
   }
 
+  var GROCERY_STAPLES = [
+    "milk", "eggs", "bread", "rice", "beans", "flour", "sugar", "salt", "pepper",
+    "butter", "cheese", "yogurt", "cream", "juice", "coffee", "tea", "cereal",
+    "oatmeal", "pasta", "noodles", "tomato", "tomatoes", "potato", "potatoes",
+    "onion", "onions", "lettuce", "spinach", "broccoli", "carrot", "carrots",
+    "apple", "apples", "banana", "bananas", "orange", "oranges", "grapes",
+    "strawberries", "blueberries", "chicken", "beef", "pork", "fish", "salmon",
+    "ground beef", "turkey", "tofu", "frozen vegetables", "canned vegetables",
+    "canned beans", "canned soup", "peanut butter", "jelly", "jam", "honey",
+    "olive oil", "vegetable oil", "flour tortillas", "tortillas", "bread rolls"
+  ];
+
   function classifyItem(name, stateId) {
     var normalized = normalizeName(name);
     if (!normalized) {
+      return result({ category: "grocery", kind: "blank", label: "", reason: "No item name yet. The tax toggle still works and defaults to the grocery rate.", guessed: false, verified: true });
+    }
+    var state = getState(stateId);
+    var defaultCategory = state && state.unverifiedDefault === "general" ? "general" : "grocery";
+    function classified(treatment, kind, description) {
+      var verified = treatment === "grocery" || treatment === "general";
+      var category = treatmentCategory(treatment, defaultCategory);
       return result({
-        category: "grocery",
-        kind: "blank",
-        label: "",
-        reason:
-          "No item name yet. The tax toggle still works and defaults to the grocery rate.",
-        guessed: false,
-        verified: true,
+        category: category,
+        kind: kind,
+        label: shortLabel(category, kind, verified),
+        reason: description + (verified ? "" : " This state's specific rule was not verified; check the receipt or state guidance."),
+        verified: verified
       });
     }
-
-    var state = getState(stateId);
-    var sodaTreat = state ? state.soda : "unverified";
-    var candyTreat = state ? state.candy : "unverified";
-    var unverDefault = state && state.unverifiedDefault ? state.unverifiedDefault : "grocery";
-    var flourRule = !!(state && state.candyFlourRule);
-    var taxCarbonated = !!(state && state.taxCarbonatedWater);
-    var taxWater = !!(state && state.taxBottledWater);
-
-    var i;
-    for (i = 0; i < PHRASE_EXCEPTIONS.length; i++) {
+    for (var i = 0; i < PHRASE_EXCEPTIONS.length; i++) {
       var ex = PHRASE_EXCEPTIONS[i];
       if (hasPhrase(normalized, ex.phrase)) {
-        if (ex.category) {
-          return result({
-            category: ex.category,
-            kind: ex.kind,
-            label: shortLabel(ex.category, ex.kind, true),
-            reason: "Matched “" + ex.phrase + "”, which is treated as " + (ex.category === "grocery" ? "a grocery staple" : "non-grocery") + ".",
-            verified: true,
-          });
-        }
-        // category comes from state rules (soda exceptions like root beer)
-        if (ex.kind === "soda") {
-          return classifySoda(ex.phrase, sodaTreat, unverDefault, false);
-        }
+        if (ex.category) return classified(ex.category, ex.kind, "Matched " + ex.phrase + ".");
+        if (ex.kind === "soda") return classified(state ? state.soda : "unverified", "soda", "State-specific soft-drink treatment.");
       }
     }
-
     var hit;
-    if ((hit = hasAny(normalized, ALCOHOL))) {
-      // Avoid "ginger beer" / "root beer" already handled; also "beer brat" etc.
-      if (hit === "beer" && /\b(root|ginger)\s+beer\b/.test(normalized)) {
-        return classifySoda(normalized, sodaTreat, unverDefault, false);
-      }
-      if (hit === "ale" && /\b(ginger ale)\b/.test(normalized)) {
-        return classifySoda("ginger ale", sodaTreat, unverDefault, false);
-      }
-      return result({
-        category: "general",
-        kind: "alcohol",
-        label: shortLabel("general", "alcohol", true),
-        reason: "Alcohol is taxed at the general rate in every state with a sales tax.",
-        verified: true,
-      });
+    if ((hit = hasAny(normalized, ALCOHOL))) return classified("general", "alcohol", "Alcohol is not grocery food.");
+    if ((hit = hasAny(normalized, TOBACCO))) return classified("general", "tobacco", "Tobacco products are not grocery food.");
+    if ((hit = hasAny(normalized, PREPARED))) return classified("general", "prepared", "Prepared or hot food is generally taxed as prepared food.");
+    if ((hit = hasAny(normalized, PET))) return classified("general", "pet", "Pet food and pet supplies are not human groceries.");
+    if ((hit = hasAny(normalized, HOUSEHOLD))) return classified("general", "household", "Household and paper goods are not grocery food.");
+    if ((hit = hasAny(normalized, CLEANING))) return classified("general", "cleaning", "Cleaning supplies are not grocery food.");
+    if ((hit = hasAny(normalized, TOILETRIES))) return classified("general", "toiletries", "Personal-care products are not grocery food.");
+    if ((hit = hasAny(normalized, SUPPLEMENTS))) return classified("general", "supplements", "Vitamins and dietary supplements are not grocery food.");
+    if ((hit = hasAny(normalized, BOTTLED_WATER))) {
+      return classified(state && state.taxBottledWater ? "general" : "grocery", "water", "Bottled-water treatment can vary by state.");
     }
-
-    if ((hit = hasAny(normalized, TOBACCO))) {
-      return result({
-        category: "general",
-        kind: "tobacco",
-        label: shortLabel("general", "tobacco", true),
-        reason: "Tobacco products are taxed at the general rate, not the grocery rate.",
-        verified: true,
-      });
+    if ((hit = hasAny(normalized, CARBONATED_WATER))) {
+      return classified(state && state.taxCarbonatedWater ? "general" : "grocery", "water", "Carbonated-water treatment can vary by state.");
     }
-
-    if ((hit = hasAny(normalized, PREPARED))) {
-      return result({
-        category: "general",
-        kind: "prepared",
-        label: shortLabel("general", "prepared", true),
-        reason: "Prepared or hot food is taxed at the general rate in every state with a sales tax.",
-        verified: true,
-      });
+    if (hasAny(normalized, FLOUR_CANDY) && state && state.candyFlourRule) {
+      return classified("grocery", "candy", "This state treats qualifying flour-containing candy as grocery food.");
     }
-
-    if ((hit = hasAny(normalized, PET))) {
-      return result({
-        category: "general",
-        kind: "pet",
-        label: shortLabel("general", "pet", true),
-        reason: "Pet food and pet supplies are not human groceries and are taxed at the general rate.",
-        verified: true,
-      });
+    if ((hit = hasAny(normalized, CANDY))) {
+      return classified(state ? state.candy : "unverified", "candy", "State-specific candy treatment.");
     }
+    if ((hit = hasAny(normalized, SODA_BRANDS_OR_TERMS))) {
+      return classified(state ? state.soda : "unverified", "soda", "State-specific soft-drink treatment.");
+    }
+    if (hasAny(normalized, GROCERY_STAPLES)) {
+      return classified("grocery", "staple", "Common grocery food.");
+    }
+    return result({
+      category: "grocery",
+      kind: "assumed-grocery",
+      label: "Assumed grocery — check if unsure",
+      reason: "No specific category matched, so this defaults to the grocery rate. Override it if the item is taxable as general merchandise.",
+      guessed: true,
+      verified: false
+    });
+  }
 
-    if ((hit = hasAny(normalized, HOUSEHOLD))) {
-      return result({
-        category: "general",
-        kind: "household",
-        label: shortLabel("general", "household", true),
-        reason: "Household and paper goods are taxed at the general rat
+  return {
+    classifyItem: classifyItem,
+    normalizeName: normalizeName
+  };
+});

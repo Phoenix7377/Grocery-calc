@@ -96,11 +96,18 @@
 
     var general = state && typeof state.general === "number" ? state.general : 0;
     var grocery = state && typeof state.grocery === "number" ? state.grocery : 0;
+    var addOn = state && state.mandatoryAddon ? state.mandatoryAddon : {};
+    var addOnGroceryRate = Math.min(grocery, Math.max(0, Number(addOn.grocery) || 0));
+    var addOnGeneralRate = Math.min(general, Math.max(0, Number(addOn.general) || 0));
+    var baseGroceryRate = Math.max(0, grocery - addOnGroceryRate);
+    var baseGeneralRate = Math.max(0, general - addOnGeneralRate);
+    var baseStateTax = grocerySub * (baseGroceryRate / 100) + generalSub * (baseGeneralRate / 100);
+    var mandatoryStatewideTax = grocerySub * (addOnGroceryRate / 100) + generalSub * (addOnGeneralRate / 100);
     var groceryTax = grocerySub * (grocery / 100);
     var generalTax = generalSub * (general / 100);
     var localGroceryTax = localOnGrocery ? grocerySub * (localRate / 100) : 0;
     var localGeneralTax = generalSub * (localRate / 100);
-    var stateTax = groceryTax + generalTax;
+    var stateTax = baseStateTax + mandatoryStatewideTax;
     var localTax = localGroceryTax + localGeneralTax;
     var tax = stateTax + localTax;
     var subtotal = grocerySub + generalSub;
@@ -113,6 +120,8 @@
       groceryTax: groceryTax,
       generalTax: generalTax,
       stateTax: stateTax,
+      baseStateTax: baseStateTax,
+      mandatoryStatewideTax: mandatoryStatewideTax,
       localTax: localTax,
       tax: tax,
       total: total,
