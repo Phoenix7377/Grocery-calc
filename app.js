@@ -562,6 +562,7 @@
 
   function render() {
     el("state-select").value = state.stateId;
+    el("state-chip").textContent = currentState().name;
     el("local-rate").value = state.localRate;
     el("local-on-grocery").checked = state.localOnGrocery;
     el("bill-total").value = state.billTotal;
@@ -574,6 +575,25 @@
   }
 
   function bind() {
+    el("open-help").addEventListener("click", function () {
+      el("help-dialog").showModal();
+    });
+    el("close-help").addEventListener("click", function () {
+      el("help-dialog").close();
+    });
+    document.querySelectorAll("[data-help-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var selected = tab.getAttribute("data-help-tab");
+        document.querySelectorAll("[data-help-tab]").forEach(function (other) {
+          other.setAttribute("aria-selected", other === tab ? "true" : "false");
+        });
+        el("help-how").hidden = selected !== "how";
+        el("help-legal").hidden = selected !== "legal";
+      });
+    });
+    el("help-dialog").addEventListener("click", function (event) {
+      if (event.target === el("help-dialog")) el("help-dialog").close();
+    });
     el("state-select").addEventListener("change", function (e) {
       onSelectState(e.target.value);
     });
