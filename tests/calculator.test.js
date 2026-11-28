@@ -32,11 +32,22 @@ test("mandatory statewide add-ons are components, not extra charges", () => {
   assert.ok(Math.abs(result.stateTax - 7.25) < 1e-9);
   assert.equal(result.total, 107.25);
 });
+test("California groceries remain exempt while taxable goods include the statewide component", () => {
+  const result = calc.computeTotals({ mode:"bill", state:rates.states.find(s=>s.id==="CA"), localRate:"0", localOnGrocery:false, billTotal:"100", nonGroceryAmount:"40" });
+  assert.equal(result.grocerySub, 60);
+  assert.equal(result.generalSub, 40);
+  assert.ok(Math.abs(result.baseStateTax - 2.4) < 1e-9);
+  assert.ok(Math.abs(result.mandatoryStatewideTax - 0.5) < 1e-9);
+  assert.ok(Math.abs(result.stateTax - 2.9) < 1e-9);
+});
 test("Utah and Virginia grocery add-ons are included exactly once", () => {
   const ut = calc.computeTotals({mode:"bill",state:rates.states.find(s=>s.id==="UT"),localRate:"0",localOnGrocery:false,billTotal:"100",nonGroceryAmount:"0"});
   assert.ok(Math.abs(ut.baseStateTax - 1.75) < 1e-9);
   assert.ok(Math.abs(ut.mandatoryStatewideTax - 1.25) < 1e-9);
   assert.ok(Math.abs(ut.stateTax - 3) < 1e-9);
+  const utGeneral = calc.computeTotals({mode:"bill",state:rates.states.find(s=>s.id==="UT"),localRate:"0",localOnGrocery:false,billTotal:"100",nonGroceryAmount:"100"});
+  assert.ok(Math.abs(utGeneral.stateTax - 6.1) < 1e-9);
+  assert.ok(Math.abs(utGeneral.baseStateTax - 4.85) < 1e-9);
   const va = calc.computeTotals({mode:"bill",state:rates.states.find(s=>s.id==="VA"),localRate:"0",localOnGrocery:false,billTotal:"100",nonGroceryAmount:"0"});
   assert.equal(va.baseStateTax, 0);
   assert.equal(va.mandatoryStatewideTax, 1);
