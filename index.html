@@ -17,31 +17,10 @@
       </header>
 
       <main id="main">
-        <details class="popover state-popover" id="state-popover">
-          <summary><span id="state-chip">California</span><span class="chevron" aria-hidden="true">⌄</span></summary>
-          <div class="popover-panel state-panel">
-            <div class="popover-heading"><strong>Your state</strong></div>
-            <label for="state-select">State</label>
-            <select id="state-select"></select>
-            <dl class="rates" id="rate-summary"></dl>
-            <p class="note" id="state-note"></p>
-            <div class="grid-2">
-              <div>
-                <label for="local-rate">Local tax (%)</label>
-                <input id="local-rate" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="local-hint" />
-              </div>
-              <div>
-                <span class="field-label" id="local-grocery-label">Local tax on groceries</span>
-                <label class="toggle" for="local-on-grocery">
-                  <input id="local-on-grocery" type="checkbox" />
-                  Apply to groceries
-                </label>
-              </div>
-            </div>
-            <p class="hint" id="local-hint">Add a city or county rate if it applies to your purchase.</p>
-            <p class="hint warn" id="local-warn" hidden></p>
-          </div>
-        </details>
+        <div class="state-control">
+          <label for="state-select">State</label>
+          <select id="state-select" aria-label="Choose state"></select>
+        </div>
 
         <section class="trip-card" aria-labelledby="trip-heading">
           <h2 id="trip-heading">Shopping trip</h2>
@@ -62,12 +41,8 @@
           <div id="bill-panel">
             <div class="bill-fields">
               <div>
-                <label for="bill-total">Bill subtotal</label>
+                <label for="bill-total">Bill total</label>
                 <div class="money-input"><span>$</span><input id="bill-total" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" /></div>
-              </div>
-              <div>
-                <label for="bill-nongrocery">Non-grocery <span class="optional">optional</span></label>
-                <div class="money-input"><span>$</span><input id="bill-nongrocery" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" /></div>
               </div>
             </div>
           </div>
@@ -83,35 +58,6 @@
         </section>
 
         <nav class="utility-popovers" aria-label="More calculator tools">
-          <details class="popover">
-            <summary>Trip history <span class="chevron" aria-hidden="true">⌄</span></summary>
-            <div class="popover-panel wide-panel">
-              <div class="popover-heading"><strong>Trip history</strong><button type="button" class="text-button" id="clear-history">Clear all</button></div>
-              <p class="caption">Saved on this device only.</p>
-              <div class="metrics" id="history-metrics"></div>
-              <ol class="trip-history" id="trip-history"></ol>
-              <p class="note" id="history-empty"></p>
-            </div>
-          </details>
-
-          <details class="popover">
-            <summary>Monthly &amp; yearly <span class="chevron" aria-hidden="true">⌄</span></summary>
-            <div class="popover-panel wide-panel">
-              <strong>Spending estimate</strong>
-              <div class="segmented frequency-switch" role="group" aria-label="Shopping frequency">
-                <button type="button" data-freq="weekly" aria-pressed="true">Weekly</button>
-                <button type="button" data-freq="biweekly" aria-pressed="false">2 weeks</button>
-                <button type="button" data-freq="monthly" aria-pressed="false">Monthly</button>
-                <button type="button" data-freq="custom" aria-pressed="false">Custom</button>
-              </div>
-              <div id="custom-freq-wrap" hidden>
-                <label for="custom-trips">Trips per month</label>
-                <input id="custom-trips" type="text" inputmode="decimal" value="4" autocomplete="off" />
-              </div>
-              <p class="note" id="project-note"></p>
-              <div class="metrics" id="project-metrics"></div>
-            </div>
-          </details>
         </nav>
       </main>
 
@@ -127,13 +73,33 @@
         <div class="help-content" id="help-how">
           <ol class="plain">
             <li>Choose your state from the state button above the calculator.</li>
-            <li>Enter your pre-tax bill total. Add any non-grocery amount if needed.</li>
+            <li>Enter your pre-tax grocery bill total.</li>
             <li>For more detail, switch to Item by item and enter each purchase.</li>
             <li>Save a trip to keep it in your on-device history.</li>
           </ol>
         </div>
         <div class="help-content" id="help-legal" hidden>
-          <p class="caption" id="rates-as-of"></p>
+          <div class="legal-state-settings">
+            <strong>State tax rates</strong>
+            <div id="rate-summary" class="rates"></div>
+            <p class="note" id="state-note"></p>
+            <div class="grid-2">
+              <div>
+                <label for="local-rate">Local tax (%)</label>
+                <input id="local-rate" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="local-hint" />
+              </div>
+              <div>
+                <span class="field-label" id="local-grocery-label">Local tax on groceries</span>
+                <label class="toggle" for="local-on-grocery">
+                  <input id="local-on-grocery" type="checkbox" />
+                  Apply to groceries
+                </label>
+              </div>
+            </div>
+            <p class="hint" id="local-hint">Add a city or county rate if it applies to your purchase.</p>
+            <p class="hint warn" id="local-warn" hidden></p>
+          </div>
+                    <p class="caption" id="rates-as-of"></p>
           <p>Estimates only. Actual tax can vary by city, county, product classification, and store. Check your receipt or state revenue department for the amount charged.</p>
           <p>Food for home preparation is generally treated at the grocery rate. Household goods, toiletries, pet items, alcohol, and prepared food are generally treated at the general rate. Candy and drinks vary by state. You can override item guesses.</p>
           <p>Purchases paid with SNAP or WIC are generally exempt from sales tax under applicable federal rules.</p>
