@@ -57,7 +57,17 @@
           </div>
         </section>
 
-        <nav class="utility-popovers" aria-label="More calculator tools">
+        <nav class="utility-popovers" aria-label="Trip tools">
+          <details class="popover">
+            <summary>Trip history <span class="chevron" aria-hidden="true">⌄</span></summary>
+            <div class="popover-panel wide-panel">
+              <div class="popover-heading"><strong>Trip history</strong><button type="button" class="text-button" id="clear-history">Clear all</button></div>
+              <p class="caption">Saved on this device only.</p>
+              <div class="metrics" id="history-metrics"></div>
+              <ol class="trip-history" id="trip-history"></ol>
+              <p class="note" id="history-empty"></p>
+            </div>
+          </details>
         </nav>
       </main>
 
@@ -72,7 +82,7 @@
         </div>
         <div class="help-content" id="help-how">
           <ol class="plain">
-            <li>Choose your state from the state button above the calculator.</li>
+            <li>Choose your state from the selector above the calculator.</li>
             <li>Enter your pre-tax grocery bill total.</li>
             <li>For more detail, switch to Item by item and enter each purchase.</li>
             <li>Save a trip to keep it in your on-device history.</li>
@@ -99,7 +109,7 @@
             <p class="hint" id="local-hint">Add a city or county rate if it applies to your purchase.</p>
             <p class="hint warn" id="local-warn" hidden></p>
           </div>
-                    <p class="caption" id="rates-as-of"></p>
+          <p class="caption" id="rates-as-of"></p>
           <p>Estimates only. Actual tax can vary by city, county, product classification, and store. Check your receipt or state revenue department for the amount charged.</p>
           <p>Food for home preparation is generally treated at the grocery rate. Household goods, toiletries, pet items, alcohol, and prepared food are generally treated at the general rate. Candy and drinks vary by state. You can override item guesses.</p>
           <p>Purchases paid with SNAP or WIC are generally exempt from sales tax under applicable federal rules.</p>
