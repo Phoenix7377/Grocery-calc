@@ -645,7 +645,7 @@
         localRate: "",
         localOnGrocery: false,
         localOnGroceryTouched: false,
-        mode: "items",
+        mode: "bill",
         items: [newItem(1)],
         nextId: 2,
         billTotal: "",
