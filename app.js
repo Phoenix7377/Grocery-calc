@@ -6,6 +6,8 @@
   var calc = window.GroceryCalc;
 
   var STORAGE_KEY = "grocery-cost-calculator:v1";
+  var APP_VERSION = "1.2.2";
+  var deferredInstallPrompt = null;
 
   var state = {
     stateId: "CA",
@@ -522,6 +524,35 @@
   }
 
   function bind() {
+    el("open-info").addEventListener("click", function () {
+      el("info-dialog").showModal();
+      updateInstallStatus();
+    });
+    el("close-info").addEventListener("click", function () {
+      el("info-dialog").close();
+    });
+    el("info-dialog").addEventListener("click", function (event) {
+      if (event.target === el("info-dialog")) el("info-dialog").close();
+    });
+    el("install-web").addEventListener("click", async function () {
+      var status = el("install-status");
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          var choice = await deferredInstallPrompt.userChoice;
+          status.textContent = choice && choice.outcome === "accepted"
+            ? "Web app installation started."
+            : "Installation was cancelled. You can still use the web version in your browser.";
+        } catch (err) {
+          status.textContent = "To install, use your browser menu and choose Install app or Add to Home screen.";
+        }
+        deferredInstallPrompt = null;
+        el("install-web").disabled = true;
+        el("install-web").textContent = "Install option used";
+      } else {
+        status.textContent = "To install the web version, open your browser menu and choose Install app or Add to Home screen. If that option is unavailable, you can continue using the web version in your browser.";
+      }
+    });
     el("open-help").addEventListener("click", function () {
       el("help-dialog").showModal();
     });
@@ -605,6 +636,30 @@
     });
   }
 
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    updateInstallStatus();
+    var button = el("install-web");
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Install web version";
+    }
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredInstallPrompt = null;
+    var status = el("install-status");
+    if (status) status.textContent = "Grocery Calculator has been installed.";
+  });
+
+  function updateInstallStatus() {
+    var status = el("install-status");
+    if (!status) return;
+    status.textContent = deferredInstallPrompt
+      ? "Your browser can install the web app directly."
+      : "To install the web version, use your browser menu and choose Install app or Add to Home screen. You can also keep using it in your browser.";
+  }
+
   load();
   if (!state.localOnGroceryTouched) {
     state.localOnGrocery = !!currentState().localOnGrocery;
@@ -615,6 +670,14 @@
   bind();
   render();
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (registration) {
+      registration.update().catch(function () {});
+      window.setInterval(function () {
+        if (document.visibilityState === "visible") registration.update().catch(function () {});
+      }, 60000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") registration.update().catch(function () {});
+      });
+    }).catch(function () {});
   }
 })();
