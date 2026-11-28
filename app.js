@@ -12,7 +12,7 @@
     localRate: "",
     localOnGrocery: false,
     localOnGroceryTouched: false,
-    mode: "items",
+    mode: "bill",
     items: [newItem(1)],
     nextId: 2,
     billTotal: "",
@@ -198,15 +198,11 @@
       "<div><dt>General sales tax</dt><dd>" + escapeHtml(calc.generalRateLabel(s)) + "</dd></div>" +
       "<div><dt>Mandatory statewide add-on</dt><dd>" + escapeHtml(addonGeneral + "% general / " + addonGrocery + "% grocery") + "</dd></div>";
     el("state-note").textContent = calc.describeState(s);
-    var addon = s.mandatoryAddon || {};
-    var addonGeneral = Number(addon.general) || 0;
-    var addonGrocery = Number(addon.grocery) || 0;
-    var addonText = addonGeneral || addonGrocery
-      ? "Mandatory statewide add-on: " + addonGeneral + "% general / " + addonGrocery + "% grocery (already included in the displayed state rates)."
-      : "No separate mandatory statewide local add-on is listed."; 
-    el("state-note").textContent += " " + addonText;
+    el("state-note").textContent += addonGeneral || addonGrocery
+      ? " Mandatory statewide add-on is already included in the displayed state rates; it is broken out below, not added twice."
+      : " No separate mandatory statewide local add-on is listed.";
     el("rates-as-of").textContent =
-      "Rates as of October 2026. State grocery rules were last checked October 8, 2026. General rates are from the Tax Foundation as of January 1, 2026. Candy and soda rules were checked against official guidance as of September 6, 2026.";
+      "General state rates: Tax Foundation, July 1, 2026. Grocery treatment: state guidance and 2026 reference data, last checked October 8, 2026. Candy and soda treatment: guidance compiled through September 6, 2026. Local rates vary by address.";
   }
 
   function renderItems() {
