@@ -11,6 +11,7 @@ on:
       - "calc.js"
       - "app.js"
       - "sw.js"
+      - "stable/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
