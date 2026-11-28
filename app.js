@@ -8,6 +8,7 @@
   var STORAGE_KEY = "grocery-cost-calculator:v1";
   var APP_VERSION = "1.2.2";
   var deferredInstallPrompt = null;
+  var updateAvailableVersion = null;
 
   var state = {
     stateId: "CA",
@@ -531,7 +532,13 @@
     el("close-info").addEventListener("click", function () {
       el("info-dialog").close();
     });
-    el("check-updates").addEventListener("click", checkForUpdates);
+    el("check-updates").addEventListener("click", function () {
+      if (updateAvailableVersion) {
+        window.location.replace("./?v=" + encodeURIComponent(updateAvailableVersion) + "&refresh=" + Date.now());
+      } else {
+        checkForUpdates();
+      }
+    });
     el("info-dialog").addEventListener("click", function (event) {
       if (event.target === el("info-dialog")) el("info-dialog").close();
     });
@@ -660,7 +667,7 @@
 
   async function checkForUpdates() {
     var button = el("check-updates");
-    var status = el("install-status");
+    var status = el("update-status");
     button.disabled = true;
     button.textContent = "Checking…";
     try {
@@ -668,14 +675,13 @@
       if (!response.ok) throw new Error("Version check unavailable");
       var remote = await response.json();
       if (remote.version && remote.version !== APP_VERSION) {
-        status.textContent = "Update available: version " + remote.version + ". Reload the page to get the latest version.";
+        updateAvailableVersion = String(remote.version);
+        status.textContent = "Update available: version " + updateAvailableVersion + ". Tap Reload to update.";
         button.textContent = "Reload to update";
         button.disabled = false;
-        button.onclick = function () {
-          window.location.replace("./?v=" + encodeURIComponent(remote.version) + "&refresh=" + Date.now());
-        };
         return;
       }
+      updateAvailableVersion = null;
       status.textContent = "You're up to date · Version " + APP_VERSION;
       button.textContent = "You're up to date";
     } catch (err) {
@@ -702,6 +708,10 @@
   renderSources();
   bind();
   render();
+  checkForUpdates();
+  window.setInterval(function () {
+    if (document.visibilityState === "visible") checkForUpdates();
+  }, 60000);
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (registration) {
       registration.update().catch(function () {});
