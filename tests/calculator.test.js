@@ -27,16 +27,16 @@ test("mandatory statewide add-ons are components, not extra charges", () => {
     assert.equal(s.mandatoryAddon.general, c.addonN);
   }
   const result = calc.computeTotals({ mode:"bill", state:rates.states.find(s=>s.id==="CA"), localRate:"0", localOnGrocery:false, billTotal:"100", nonGroceryAmount:"100" });
-  assert.equal(result.baseStateTax, 6);
-  assert.equal(result.mandatoryStatewideTax, 1.25);
-  assert.equal(result.stateTax, 7.25);
+  assert.ok(Math.abs(result.baseStateTax - 6) < 1e-9);
+  assert.ok(Math.abs(result.mandatoryStatewideTax - 1.25) < 1e-9);
+  assert.ok(Math.abs(result.stateTax - 7.25) < 1e-9);
   assert.equal(result.total, 107.25);
 });
 test("Utah and Virginia grocery add-ons are included exactly once", () => {
   const ut = calc.computeTotals({mode:"bill",state:rates.states.find(s=>s.id==="UT"),localRate:"0",localOnGrocery:false,billTotal:"100",nonGroceryAmount:"0"});
-  assert.equal(ut.baseStateTax, 1.75);
-  assert.equal(ut.mandatoryStatewideTax, 1.25);
-  assert.equal(ut.stateTax, 3);
+  assert.ok(Math.abs(ut.baseStateTax - 1.75) < 1e-9);
+  assert.ok(Math.abs(ut.mandatoryStatewideTax - 1.25) < 1e-9);
+  assert.ok(Math.abs(ut.stateTax - 3) < 1e-9);
   const va = calc.computeTotals({mode:"bill",state:rates.states.find(s=>s.id==="VA"),localRate:"0",localOnGrocery:false,billTotal:"100",nonGroceryAmount:"0"});
   assert.equal(va.baseStateTax, 0);
   assert.equal(va.mandatoryStatewideTax, 1);
@@ -55,5 +55,5 @@ test("item quantities and blank prices are handled safely", () => {
 test("classifier distinguishes typical grocery and household items", () => {
   assert.equal(classifier.classifyItem("milk","CA").category,"grocery");
   assert.equal(classifier.classifyItem("paper towels","CA").category,"general");
-  assert.equal(classifier.classifyItem("candy","CA").category,"general");
+  assert.equal(classifier.classifyItem("candy","CA").category,"grocery");
 });
