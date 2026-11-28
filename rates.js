@@ -576,7 +576,7 @@
         mandatoryAddon: { general: 1, grocery: 1 },
         soda: "grocery",
         candy: "grocery",
-        note: "The 5.3% general rate includes a 1% mandatory statewide local add-on. The 1% grocery rate is the remaining local food tax; the statewide add-on is already included and must not be added again.",
+        note: "Food for home consumption and certain essential hygiene products are taxed at 1% statewide. The 5.3% general rate includes a 1% mandatory statewide local add-on; the 1% grocery rate is the reduced statewide food rate. Do not add the 1% component again.",
       },
       {
         id: "WA",
