@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Estimate grocery shopping costs and sales tax." />
     <meta name="theme-color" content="#f6f3ee" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <title>Grocery Cost Calculator</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -13,7 +14,10 @@
     <div class="wrap">
       <header class="app-header">
         <h1>Grocery Calculator</h1>
-        <button type="button" class="help-trigger" id="open-help">Legal &amp; Help</button>
+        <div class="header-actions">
+          <button type="button" class="info-trigger" id="open-info" aria-label="App information">ⓘ Info</button>
+          <button type="button" class="help-trigger" id="open-help">Legal &amp; Help</button>
+        </div>
       </header>
 
       <main id="main">
@@ -70,6 +74,19 @@
           </details>
         </nav>
       </main>
+      <dialog id="info-dialog" aria-labelledby="info-title">
+        <div class="dialog-header">
+          <h2 id="info-title">Install Grocery Calculator</h2>
+          <button type="button" class="icon-button" id="close-info" aria-label="Close">×</button>
+        </div>
+        <p class="caption">Version 1.2.2</p>
+        <div class="install-actions">
+          <button type="button" class="btn" id="install-web">Install web version</button>
+          <a class="btn quiet download-link" href="./app-release%20(2).apk" download="Grocery-Calculator.apk">Download Android APK</a>
+        </div>
+        <p class="note" id="install-status" aria-live="polite">Install the web app on a supported browser, or download the Android APK.</p>
+        <p class="caption">The web version runs in your browser and can be added to your home screen. The APK is an Android application package; Android will ask you to confirm installation.</p>
+      </dialog>
       <dialog id="help-dialog" aria-labelledby="help-title">
         <div class="dialog-header">
           <h2 id="help-title">Legal &amp; Help</h2>
@@ -129,7 +146,7 @@
       </dialog>
       <footer class="app-footer">
         <a class="stable-link" href="./stable/">Open stable version</a>
-        <span>Version 1.2.1</span>
+        <span>Version 1.2.2</span>
       </footer>
     </div>
 
