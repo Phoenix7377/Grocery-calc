@@ -532,7 +532,7 @@
 
   function renderSources() {
     el("sources-intro").textContent =
-      "General state sales tax rates are from the Tax Foundation as of January 1, 2026. Grocery treatment was checked against official state pages and a compiled 2026 table last updated October 8, 2026. Candy and soft-drink treatment was checked against official guidance compiled through September 6, 2026.";
+      "General state sales tax rates are from the Tax Foundation midyear 2026 update (July 1, 2026). Grocery treatment was checked against official state pages and a compiled 2026 reference table last updated October 8, 2026. Candy and soft-drink treatment was checked against official guidance compiled through September 6, 2026.";
     el("source-list").innerHTML = DATA.sources.map(function (src) {
       var date = src.date ? " (" + escapeHtml(src.date) + ")" : "";
       return (
