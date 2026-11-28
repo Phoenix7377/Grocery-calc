@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Estimate grocery shopping costs and sales tax." />
+    <meta name="theme-color" content="#f6f3ee" />
+    <title>Grocery Cost Calculator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to calculator</a>
+    <div class="wrap">
+      <header class="app-header">
+        <h1>Grocery Calculator</h1>
+        <button type="button" class="help-trigger" id="open-help">Legal &amp; Help</button>
+      </header>
+
+      <main id="main">
+        <div class="state-control">
+          <label for="state-select">State</label>
+          <select id="state-select" aria-label="Choose state"></select>
+        </div>
+
+        <section class="trip-card" aria-labelledby="trip-heading">
+          <h2 id="trip-heading">Shopping trip</h2>
+          <div class="segmented mode-switch" role="tablist" aria-label="Entry mode">
+            <button type="button" id="mode-bill" aria-pressed="true">Whole bill</button>
+            <button type="button" id="mode-items" aria-pressed="false">Item by item</button>
+          </div>
+
+          <div id="items-panel" hidden>
+            <div id="item-list"></div>
+            <div class="actions">
+              <button type="button" class="btn quiet" id="add-item">+ Add item</button>
+              <button type="button" class="btn quiet" id="clear-items">Clear</button>
+            </div>
+            <p class="hint warn" id="empty-price-hint" hidden></p>
+          </div>
+
+          <div id="bill-panel">
+            <div class="bill-fields">
+              <div>
+                <label for="bill-total">Bill total</label>
+                <div class="money-input"><span>$</span><input id="bill-total" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="totals" aria-live="polite">
+            <h3 class="sr-only">Trip totals</h3>
+            <dl class="rates" id="trip-totals"></dl>
+          </div>
+          <div class="trip-actions">
+            <button type="button" class="btn" id="save-trip">Save trip</button>
+            <span class="save-note" id="save-trip-note" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <nav class="utility-popovers" aria-label="Trip tools">
+          <details class="popover">
+            <summary>Trip history <span class="chevron" aria-hidden="true">⌄</span></summary>
+            <div class="popover-panel wide-panel">
+              <div class="popover-heading"><strong>Trip history</strong><button type="button" class="text-button" id="clear-history">Clear all</button></div>
+              <p class="caption">Saved on this device only.</p>
+              <div class="metrics" id="history-metrics"></div>
+              <ol class="trip-history" id="trip-history"></ol>
+              <p class="note" id="history-empty"></p>
+            </div>
+          </details>
+        </nav>
+      </main>
+      <dialog id="help-dialog" aria-labelledby="help-title">
+        <div class="dialog-header">
+          <h2 id="help-title">Legal &amp; Help</h2>
+          <button type="button" class="icon-button" id="close-help" aria-label="Close">×</button>
+        </div>
+        <div class="help-tabs" role="tablist" aria-label="Help topics">
+          <button type="button" class="help-tab" data-help-tab="how" aria-selected="true">How to use</button>
+          <button type="button" class="help-tab" data-help-tab="legal" aria-selected="false">Legal &amp; sources</button>
+        </div>
+        <div class="help-content" id="help-how">
+          <ol class="plain">
+            <li>Choose your state from the selector above the calculator.</li>
+            <li>Enter your pre-tax grocery bill total.</li>
+            <li>For more detail, switch to Item by item and enter each purchase.</li>
+            <li>Save a trip to keep it in your on-device history.</li>
+          </ol>
+        </div>
+        <div class="help-content" id="help-legal" hidden>
+          <div class="legal-state-settings">
+            <strong>State tax rates</strong>
+            <div id="rate-summary" class="rates"></div>
+            <p class="note" id="state-note"></p>
+            <div class="grid-2">
+              <div>
+                <label for="local-rate">Local tax (%)</label>
+                <input id="local-rate" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="local-hint" />
+              </div>
+              <div>
+                <span class="field-label" id="local-grocery-label">Local tax on groceries</span>
+                <label class="toggle" for="local-on-grocery">
+                  <input id="local-on-grocery" type="checkbox" />
+                  Apply to groceries
+                </label>
+              </div>
+            </div>
+            <p class="hint" id="local-hint">Add a city or county rate if it applies to your purchase.</p>
+            <p class="hint warn" id="local-warn" hidden></p>
+          </div>
+          <p class="caption" id="rates-as-of"></p>
+          <p>Estimates only. Actual tax can vary by city, county, product classification, and store. Check your receipt or state revenue department for the amount charged.</p>
+          <p>Food for home preparation is generally treated at the grocery rate. Household goods, toiletries, pet items, alcohol, and prepared food are generally treated at the general rate. Candy and drinks vary by state. You can override item guesses.</p>
+          <p>Purchases paid with SNAP or WIC are generally exempt from sales tax under applicable federal rules.</p>
+          <details class="rate-table">
+            <summary>All state rates</summary>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>State</th><th>Grocery</th><th>General</th><th>Local on food</th></tr></thead>
+                <tbody id="rate-table-body"></tbody>
+              </table>
+            </div>
+          </details>
+          <h3>Sources</h3>
+          <p class="caption" id="sources-intro"></p>
+          <ul class="source-list" id="source-list"></ul>
+          <button type="button" class="btn quiet reset-button" id="reset-all">Reset saved data</button>
+        </div>
+      </dialog>
+      <footer class="app-footer">
+        <a class="stable-link" href="../">Return to current version</a>
+        <span>Version 1.2.0 · Stable</span>
+      </footer>
+    </div>
+
+    <script src="rates.js"></script>
+    <script src="classifier.js"></script>
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
