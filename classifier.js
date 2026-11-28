@@ -679,6 +679,18 @@
     return "Guessed: non-grocery" + suffix;
   }
 
+  var GROCERY_STAPLES = [
+    "milk", "eggs", "bread", "rice", "beans", "flour", "sugar", "salt", "pepper",
+    "butter", "cheese", "yogurt", "cream", "juice", "coffee", "tea", "cereal",
+    "oatmeal", "pasta", "noodles", "tomato", "tomatoes", "potato", "potatoes",
+    "onion", "onions", "lettuce", "spinach", "broccoli", "carrot", "carrots",
+    "apple", "apples", "banana", "bananas", "orange", "oranges", "grapes",
+    "strawberries", "blueberries", "chicken", "beef", "pork", "fish", "salmon",
+    "ground beef", "turkey", "tofu", "frozen vegetables", "canned vegetables",
+    "canned beans", "canned soup", "peanut butter", "jelly", "jam", "honey",
+    "olive oil", "vegetable oil", "flour tortillas", "tortillas", "bread rolls"
+  ];
+
   function classifyItem(name, stateId) {
     var normalized = normalizeName(name);
     if (!normalized) {
@@ -727,6 +739,9 @@
     }
     if ((hit = hasAny(normalized, SODA_BRANDS_OR_TERMS))) {
       return classified(state ? state.soda : "unverified", "soda", "State-specific soft-drink treatment.");
+    }
+    if (hasAny(normalized, GROCERY_STAPLES)) {
+      return classified("grocery", "staple", "Common grocery food.");
     }
     return result({
       category: "grocery",
