@@ -16,6 +16,7 @@
         <h1>Grocery Calculator</h1>
         <div class="header-actions">
           <button type="button" class="info-trigger" id="open-info" aria-label="App information">ⓘ Info</button>
+          <button type="button" class="help-trigger" id="open-versions">Versions</button>
           <button type="button" class="help-trigger" id="open-help">Legal &amp; Help</button>
         </div>
       </header>
@@ -80,7 +81,7 @@
           <button type="button" class="icon-button" id="close-info" aria-label="Close">×</button>
         </div>
         <p class="caption" id="app-version">Version 1.2.2</p>
-        <button type="button" class="btn quiet" id="check-updates">Check for updates</button>
+        <button type="button" class="btn quiet" id="check-updates">Update</button>
         <p class="note" id="update-status" aria-live="polite">Checking for updates…</p>
         <div class="install-actions">
           <button type="button" class="btn" id="install-web">Install web version</button>
@@ -88,6 +89,14 @@
         </div>
         <p class="note" id="install-status" aria-live="polite">Install the web app on a supported browser, or download the Android APK.</p>
         <p class="caption">The web version runs in your browser and can be added to your home screen. The APK is an Android application package; Android will ask you to confirm installation.</p>
+      </dialog>
+      <dialog id="versions-dialog" aria-labelledby="versions-title">
+        <div class="dialog-header">
+          <h2 id="versions-title">Version options</h2>
+          <button type="button" class="icon-button" id="close-versions" aria-label="Close">×</button>
+        </div>
+        <p>Switch back to the stable release if the latest version has a problem.</p>
+        <a class="btn quiet version-return" href="./stable/">Return to previous version</a>
       </dialog>
       <dialog id="help-dialog" aria-labelledby="help-title">
         <div class="dialog-header">
@@ -147,7 +156,6 @@
         </div>
       </dialog>
       <footer class="app-footer">
-        <a class="stable-link" href="./stable/">Open stable version</a>
         <span>Version 1.2.2</span>
       </footer>
     </div>
