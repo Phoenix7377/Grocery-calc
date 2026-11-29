@@ -461,9 +461,13 @@ header { border-bottom: 3px solid transparent; border-image: linear-gradient(90d
 .bill-fields { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
 .bill-fields label { font-size:.8rem; }
 .optional { color:var(--ink-faint); font-weight:400; }
-.money-input { display:flex; align-items:center; border:1px solid var(--line); border-radius:10px; background:var(--bg); padding-left:.7rem; color:var(--ink-faint); }
-.money-input input { border:0; background:transparent; min-width:0; padding:.65rem .55rem; }
-.money-input:focus-within { outline:2px solid var(--focus); outline-offset:2px; }
+.money-input { position:relative; display:block; width:100%; min-width:0; border:0; padding:0; margin:0; background:transparent; color:var(--ink-faint); outline:none; box-shadow:none; }
+.money-input > span { position:absolute; z-index:1; left:.75rem; top:50%; transform:translateY(-50%); pointer-events:none; }
+.money-input input,
+.money-input input:focus,
+.money-input input:focus-visible { display:block; box-sizing:border-box; width:100%; min-width:0; margin:0; border:1px solid var(--line); border-radius:10px; background:var(--bg); padding:.65rem .65rem .65rem 1.8rem; outline:none; box-shadow:none; }
+.money-input input:focus,
+.money-input input:focus-visible { border-color:var(--focus); box-shadow:0 0 0 2px var(--focus); }
 .trip-card .totals { margin-top:.75rem; }
 .trip-card #trip-totals { grid-template-columns:1fr 1fr; gap:.15rem .8rem; }
 .trip-card #trip-totals div { font-size:.82rem; padding:.3rem 0; }
