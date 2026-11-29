@@ -6,7 +6,7 @@
   var calc = window.GroceryCalc;
 
   var STORAGE_KEY = "grocery-cost-calculator:v1";
-  var APP_VERSION = "1.2.2";
+  var APP_VERSION = "1.2.3";
   var deferredInstallPrompt = null;
   var updateAvailableVersion = null;
 
@@ -528,10 +528,12 @@
     el("open-info").addEventListener("click", function () {
       el("info-dialog").showModal();
       updateInstallStatus();
+      checkForUpdates();
     });
     el("close-info").addEventListener("click", function () {
       el("info-dialog").close();
     });
+    el("install-web").addEventListener("click", installWebVersion);
     el("check-updates").addEventListener("click", function () {
       if (updateAvailableVersion) {
         reloadForUpdate();
@@ -637,6 +639,8 @@
   });
   window.addEventListener("appinstalled", function () {
     deferredInstallPrompt = null;
+    var webButton = el("install-web");
+    if (webButton) webButton.hidden = true;
     var status = el("install-status");
     if (status) status.textContent = "Grocery Calculator has been installed.";
   });
@@ -686,12 +690,55 @@
     }
   }
 
+  function isInstalledApp() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) ||
+      window.navigator.standalone === true ||
+      document.referrer.indexOf("android-app://") === 0;
+  }
+
   function updateInstallStatus() {
+    var installed = isInstalledApp();
+    var apkButton = el("install-apk");
+    var webButton = el("install-web");
     var status = el("install-status");
+    if (apkButton) apkButton.hidden = installed;
+    if (webButton) webButton.hidden = installed;
     if (!status) return;
-    status.textContent = deferredInstallPrompt
-      ? "Your browser can install the web app directly."
-      : "To install the web version, use your browser menu and choose Install app or Add to Home screen. You can also keep using it in your browser.";
+    status.textContent = installed
+      ? "This app is already installed on this device."
+      : (deferredInstallPrompt
+        ? "Your browser can install the web version directly."
+        : "Install the web version from this button, or use your browser menu and choose Install app or Add to Home screen.");
+  }
+
+  async function installWebVersion() {
+    var button = el("install-web");
+    var status = el("install-status");
+    if (isInstalledApp()) {
+      updateInstallStatus();
+      return;
+    }
+    if (!deferredInstallPrompt) {
+      status.textContent = "If no install prompt appears, open your browser menu and choose Install app or Add to Home screen.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      deferredInstallPrompt.prompt();
+      var choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        button.hidden = true;
+        status.textContent = "The web app is being installed.";
+      } else {
+        status.textContent = "Installation was cancelled. You can try again from your browser menu.";
+      }
+    } catch (err) {
+      status.textContent = "Your browser could not open the install prompt. Use its menu and choose Install app or Add to Home screen.";
+    } finally {
+      button.disabled = false;
+    }
   }
 
   load();
