@@ -542,30 +542,6 @@
     el("info-dialog").addEventListener("click", function (event) {
       if (event.target === el("info-dialog")) el("info-dialog").close();
     });
-    el("install-web").addEventListener("click", async function () {
-      var status = el("install-status");
-      if (deferredInstallPrompt) {
-        try {
-          deferredInstallPrompt.prompt();
-          var choice = await deferredInstallPrompt.userChoice;
-          status.textContent = choice && choice.outcome === "accepted"
-            ? "Web app installation started."
-            : "Installation was cancelled. You can still use the web version in your browser.";
-        } catch (err) {
-          status.textContent = "To install, use your browser menu and choose Install app or Add to Home screen.";
-        }
-        deferredInstallPrompt = null;
-        if (choice && choice.outcome === "accepted") {
-          el("install-web").disabled = true;
-          el("install-web").textContent = "Installed";
-        } else {
-          el("install-web").disabled = false;
-          el("install-web").textContent = "Try install again";
-        }
-      } else {
-        status.textContent = "To install the web version, open your browser menu and choose Install app or Add to Home screen. If that option is unavailable, you can continue using the web version in your browser.";
-      }
-    });
     el("open-help").addEventListener("click", function () {
       el("help-dialog").showModal();
     });
