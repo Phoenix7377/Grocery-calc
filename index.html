@@ -79,9 +79,14 @@
           <h2 id="info-title">App information</h2>
           <button type="button" class="icon-button" id="close-info" aria-label="Close">×</button>
         </div>
-        <p class="caption" id="app-version">Version 1.2.2</p>
-        <a class="btn quiet version-return" href="./stable/">Return to previous version</a>
-        <button type="button" class="btn quiet" id="check-updates">Update</button>
+        <p class="caption" id="app-version" data-app-version>Version 1.2.3</p>
+        <div class="install-actions">
+          <a class="btn quiet install-action" id="install-apk" href="./app-release%20(2).apk" download>Install Android APK</a>
+          <button type="button" class="btn quiet install-action" id="install-web" hidden>Install web version</button>
+          <a class="btn quiet install-action version-return" href="./stable/">Return to previous version</a>
+          <button type="button" class="btn quiet install-action" id="check-updates">Update</button>
+        </div>
+        <p class="note" id="install-status" aria-live="polite"></p>
         <p class="note" id="update-status" aria-live="polite">Checking for updates…</p>
       </dialog>
       <dialog id="help-dialog" aria-labelledby="help-title">
@@ -142,7 +147,7 @@
         </div>
       </dialog>
       <footer class="app-footer">
-        <span>Version 1.2.2</span>
+        <span data-app-version>Version 1.2.3</span>
       </footer>
     </div>
 
