@@ -7,9 +7,8 @@
 
   var STORAGE_KEY = "grocery-cost-calculator:v1";
   var APP_VERSION = "1.2.3";
-  document.querySelectorAll("[data-app-version]").forEach(function (label) {
-    label.textContent = "Version " + APP_VERSION;
-  });
+  var versionLabel = document.getElementById("app-version");
+  if (versionLabel) versionLabel.textContent = "Version " + APP_VERSION;
   var deferredInstallPrompt = null;
   var updateAvailableVersion = null;
 
@@ -679,13 +678,13 @@
       var remote = await response.json();
       if (remote.version && remote.version !== APP_VERSION) {
         updateAvailableVersion = String(remote.version);
-        status.textContent = "Update available: version " + updateAvailableVersion + ". Tap Update now to install it.";
+        status.textContent = "Update available";
         button.textContent = "Update now";
         button.disabled = false;
         return;
       }
       updateAvailableVersion = null;
-      status.textContent = "You're up to date · Version " + APP_VERSION;
+      status.textContent = "You're up to date";
       button.textContent = "Update";
       button.disabled = false;
     } catch (err) {
@@ -713,7 +712,7 @@
     if (webButton) webButton.hidden = installed;
     if (!status) return;
     status.textContent = installed
-      ? "This app is already installed on this device."
+      ? ""
       : (deferredInstallPrompt
         ? "Your browser can install the web version directly."
         : "Install the web version from this button, or use your browser menu and choose Install app or Add to Home screen.");
