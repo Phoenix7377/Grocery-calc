@@ -567,7 +567,4 @@ dialog::backdrop { background:rgba(20,18,16,.48); backdrop-filter:blur(2px); }
   .app-header { align-items:flex-start; gap:.55rem; }
   .header-actions { flex-wrap:wrap; justify-content:flex-end; }
 }
-/* Use one focus ring for the complete money field, not a second overlapping ring. */
-.money-input input:focus,
-.money-input input:focus-visible { outline:none; box-shadow:none; }
-.money-input:focus-within { outline:2px solid var(--focus); outline-offset:2px; }
+/* The bill input itself owns the only focus indicator. */
