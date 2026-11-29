@@ -532,15 +532,6 @@
     el("close-info").addEventListener("click", function () {
       el("info-dialog").close();
     });
-    el("open-versions").addEventListener("click", function () {
-      el("versions-dialog").showModal();
-    });
-    el("close-versions").addEventListener("click", function () {
-      el("versions-dialog").close();
-    });
-    el("versions-dialog").addEventListener("click", function (event) {
-      if (event.target === el("versions-dialog")) el("versions-dialog").close();
-    });
     el("check-updates").addEventListener("click", function () {
       if (updateAvailableVersion) {
         reloadForUpdate();
