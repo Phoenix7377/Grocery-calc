@@ -568,3 +568,9 @@ dialog::backdrop { background:rgba(20,18,16,.48); backdrop-filter:blur(2px); }
   .header-actions { flex-wrap:wrap; justify-content:flex-end; }
 }
 /* The bill input itself owns the only focus indicator. */
+
+
+/* Version selector dialog */
+#versions-dialog { width:min( min(28rem, calc(100vw - 2rem)), 28rem); }
+#versions-dialog p { margin:.2rem 1rem .9rem; color:var(--ink-soft); font-size:.9rem; }
+.version-return { display:flex; justify-content:center; margin:0 1rem 1rem; text-decoration:none; }
