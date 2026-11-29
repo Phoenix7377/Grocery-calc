@@ -7,6 +7,9 @@
 
   var STORAGE_KEY = "grocery-cost-calculator:v1";
   var APP_VERSION = "1.2.3";
+  document.querySelectorAll("[data-app-version]").forEach(function (label) {
+    label.textContent = "Version " + APP_VERSION;
+  });
   var deferredInstallPrompt = null;
   var updateAvailableVersion = null;
 
