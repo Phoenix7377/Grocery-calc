@@ -6,7 +6,7 @@
   var calc = window.GroceryCalc;
 
   var STORAGE_KEY = "grocery-cost-calculator:v1";
-  var APP_VERSION = "1.2.3";
+  var APP_VERSION = "1.2.4";
   var versionLabel = document.getElementById("app-version");
   if (versionLabel) versionLabel.textContent = "Version " + APP_VERSION;
   var deferredInstallPrompt = null;
@@ -672,24 +672,36 @@
     var status = el("update-status");
     button.disabled = true;
     button.textContent = "Checking…";
+    status.textContent = "Checking for updates…";
     try {
-      var response = await fetch("./version.json?check=" + Date.now(), { cache: "no-store" });
-      if (!response.ok) throw new Error("Version check unavailable");
+      // Use the canonical Pages URL, including when launched from an installed WebView.
+      var checkUrl = "https://phoenix7377.github.io/Grocery-calc/version.json?check=" + Date.now();
+      var response = await fetch(checkUrl, {
+        method: "GET",
+        cache: "no-store",
+        mode: "cors",
+        credentials: "omit",
+        headers: { "Accept": "application/json" }
+      });
+      if (!response.ok) throw new Error("Update information returned HTTP " + response.status);
       var remote = await response.json();
-      if (remote.version && remote.version !== APP_VERSION) {
-        updateAvailableVersion = String(remote.version);
+      if (!remote || typeof remote.version !== "string" || !remote.version) {
+        throw new Error("Update information was invalid");
+      }
+      if (remote.version !== APP_VERSION) {
+        updateAvailableVersion = remote.version;
         status.textContent = "Update available";
         button.textContent = "Update now";
-        button.disabled = false;
-        return;
+      } else {
+        updateAvailableVersion = null;
+        status.textContent = "You're up to date";
+        button.textContent = "Update";
       }
-      updateAvailableVersion = null;
-      status.textContent = "You're up to date";
-      button.textContent = "Update";
-      button.disabled = false;
     } catch (err) {
-      status.textContent = "Couldn't check for updates right now. Check your connection and try again.";
-      button.textContent = "Try again";
+      updateAvailableVersion = null;
+      status.textContent = "Update status unavailable. Please try again shortly.";
+      button.textContent = "Check again";
+    } finally {
       button.disabled = false;
     }
   }
