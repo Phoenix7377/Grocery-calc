@@ -640,7 +640,9 @@
   window.addEventListener("appinstalled", function () {
     deferredInstallPrompt = null;
     var webButton = el("install-web");
+    var apkButton = el("install-apk");
     if (webButton) webButton.hidden = true;
+    if (apkButton) apkButton.hidden = true;
     var status = el("install-status");
     if (status) status.textContent = "Grocery Calculator has been installed.";
   });
@@ -691,9 +693,11 @@
   }
 
   function isInstalledApp() {
+    var userAgent = window.navigator.userAgent || "";
     return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
       (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) ||
       window.navigator.standalone === true ||
+      /; wv\)/i.test(userAgent) ||
       document.referrer.indexOf("android-app://") === 0;
   }
 
