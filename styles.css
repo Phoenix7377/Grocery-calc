@@ -577,3 +577,10 @@ dialog::backdrop { background:rgba(20,18,16,.48); backdrop-filter:blur(2px); }
 #info-dialog #install-status, #info-dialog #update-status { padding:0 1rem; overflow-wrap:anywhere; }
 #info-dialog .dialog-header, #info-dialog > .caption { padding-left:1rem; padding-right:1rem; }
 .stable-link { display:none !important; }
+
+
+/* Keep the version and its update state together in one compact line. */
+.app-version-line { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.45rem; margin:.2rem 0 1rem; text-align:center; }
+.app-version-line #app-version { color:var(--ink-soft); }
+.app-version-line .update-indicator { font-size:.78rem; color:var(--ink-faint); }
+.app-version-line .update-indicator:empty { display:none; }
