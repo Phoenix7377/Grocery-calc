@@ -532,9 +532,18 @@
     el("close-info").addEventListener("click", function () {
       el("info-dialog").close();
     });
+    el("open-versions").addEventListener("click", function () {
+      el("versions-dialog").showModal();
+    });
+    el("close-versions").addEventListener("click", function () {
+      el("versions-dialog").close();
+    });
+    el("versions-dialog").addEventListener("click", function (event) {
+      if (event.target === el("versions-dialog")) el("versions-dialog").close();
+    });
     el("check-updates").addEventListener("click", function () {
       if (updateAvailableVersion) {
-        window.location.replace("./?v=" + encodeURIComponent(updateAvailableVersion) + "&refresh=" + Date.now());
+        reloadForUpdate();
       } else {
         checkForUpdates();
       }
@@ -665,6 +674,24 @@
     if (status) status.textContent = "Grocery Calculator has been installed.";
   });
 
+  async function reloadForUpdate() {
+    var button = el("check-updates");
+    var status = el("update-status");
+    button.disabled = true;
+    button.textContent = "Updating…";
+    status.textContent = "Getting the latest version…";
+    try {
+      if ("serviceWorker" in navigator) {
+        var registration = await navigator.serviceWorker.getRegistration();
+        if (registration) await registration.update();
+      }
+    } catch (err) {
+      // A service-worker update check can fail temporarily; the page reload still bypasses cached URLs.
+    }
+    var target = "./?v=" + encodeURIComponent(updateAvailableVersion || "latest") + "&refresh=" + Date.now();
+    window.location.replace(target);
+  }
+
   async function checkForUpdates() {
     var button = el("check-updates");
     var status = el("update-status");
@@ -676,17 +703,18 @@
       var remote = await response.json();
       if (remote.version && remote.version !== APP_VERSION) {
         updateAvailableVersion = String(remote.version);
-        status.textContent = "Update available: version " + updateAvailableVersion + ". Tap Reload to update.";
-        button.textContent = "Reload to update";
+        status.textContent = "Update available: version " + updateAvailableVersion + ". Tap Update now to install it.";
+        button.textContent = "Update now";
         button.disabled = false;
         return;
       }
       updateAvailableVersion = null;
       status.textContent = "You're up to date · Version " + APP_VERSION;
-      button.textContent = "You're up to date";
+      button.textContent = "Update";
+      button.disabled = false;
     } catch (err) {
       status.textContent = "Couldn't check for updates right now. Check your connection and try again.";
-      button.textContent = "Try update check again";
+      button.textContent = "Try again";
       button.disabled = false;
     }
   }
