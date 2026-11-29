@@ -79,7 +79,7 @@
           <h2 id="info-title">App information</h2>
           <button type="button" class="icon-button" id="close-info" aria-label="Close">×</button>
         </div>
-        <p class="caption" id="app-version" data-app-version>Version 1.2.3</p>
+        <p class="caption app-version-line"><span id="app-version" data-app-version>Version 1.2.3</span><span class="update-indicator" id="update-status" aria-live="polite">Checking…</span></p>
         <div class="install-actions">
           <a class="btn quiet install-action" id="install-apk" href="./app-release%20(2).apk" download>Install Android APK</a>
           <button type="button" class="btn quiet install-action" id="install-web" hidden>Install web version</button>
@@ -87,7 +87,6 @@
           <button type="button" class="btn quiet install-action" id="check-updates">Update</button>
         </div>
         <p class="note" id="install-status" aria-live="polite"></p>
-        <p class="note" id="update-status" aria-live="polite">Checking for updates…</p>
       </dialog>
       <dialog id="help-dialog" aria-labelledby="help-title">
         <div class="dialog-header">
@@ -146,9 +145,7 @@
           <button type="button" class="btn quiet reset-button" id="reset-all">Reset saved data</button>
         </div>
       </dialog>
-      <footer class="app-footer">
-        <span data-app-version>Version 1.2.3</span>
-      </footer>
+      <footer class="app-footer"></footer>
     </div>
 
     <script src="rates.js"></script>
